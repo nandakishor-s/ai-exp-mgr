@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – AI Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <div class="inner has-bnav">
+
+      <nav class="topnav">
+        <a href="dashboard.html" class="back-btn">‹</a>
+        <span class="topnav-title">AI Analysis</span>
+        <span style="width:38px"></span>
+      </nav>
+
+      <div class="ai-content">
+
+        <!-- Hero -->
+        <div class="ai-hero">
+          <h2>🤖 Financial Insights</h2>
+          <p>AI-powered analysis of your spending patterns</p>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="score-grid" id="scoreGrid">
+          <div class="score-card"><div class="sc-val good" id="scHealth">--</div><div class="sc-lbl">Financial Health</div></div>
+          <div class="score-card"><div class="sc-val" id="scSavings" style="color:var(--brown)">--</div><div class="sc-lbl">Savings Rate</div></div>
+          <div class="score-card"><div class="sc-val warn" id="scTop">--</div><div class="sc-lbl">Top Spending</div></div>
+          <div class="score-card"><div class="sc-val" id="scTxCount" style="color:var(--dark)">--</div><div class="sc-lbl">Transactions</div></div>
+        </div>
+
+        <!-- Expense Breakdown Doughnut -->
+        <div class="chart-box">
+          <h3>📊 Expense Breakdown</h3>
+          <div class="chart-area"><canvas id="doughnutChart"></canvas></div>
+        </div>
+
+        <!-- Monthly Trend Bar -->
+        <div class="chart-box">
+          <h3>📈 Income vs Expenses</h3>
+          <div class="chart-area"><canvas id="barChart"></canvas></div>
+        </div>
+
+        <!-- Daily Spending Line -->
+        <div class="chart-box">
+          <h3>📉 Daily Spending (Last 14 Days)</h3>
+          <div class="chart-area"><canvas id="lineChart"></canvas></div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="sec-head" style="padding:0;margin-bottom:14px;margin-top:4px">
+          <h2 class="sec-title">💡 Money-Saving Tips</h2>
+        </div>
+        <div class="sug-list" id="sugList"></div>
+
+        <!-- AI Chat -->
+        <div class="ai-chat">
+          <div class="ai-ch">
+            <div class="dot">🤖</div>
+            <h4>Ask SpendWise AI</h4>
+          </div>
+          <div class="ai-msgs" id="aiMsgs">
+            <div class="msg ai">
+              <div class="mav">🤖</div>
+              <div class="bub">Hi! I'm your SpendWise AI assistant. Ask me about your spending habits, savings tips, or financial insights!</div>
+            </div>
+          </div>
+          <div class="ai-inp">
+            <input type="text" id="chatInput" placeholder="Ask about your finances..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="sbtn" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Nav -->
+      <nav class="bnav">
+        <a href="dashboard.html" class="bn"><span class="bi">🏠</span>Home</a>
+        <a href="ai-analysis.html" class="bn active"><span class="bi">📊</span>Analysis</a>
+        <a href="add-transaction.html" class="bn center"><span class="bi">＋</span></a>
+        <a href="profile.html" class="bn"><span class="bi">👤</span>Profile</a>
+      </nav>
+    </div>
+  </div>
+  <div class="toast-c" id="toastC"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ai-analysis.js"></script>
+  <script>
+    checkAuth();
+    initAnalysis();
+  </script>
+</body>
+</html>

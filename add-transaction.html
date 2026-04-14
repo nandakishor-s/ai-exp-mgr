@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – New Transaction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="inner">
+      <nav class="topnav">
+        <a href="dashboard.html" class="back-btn">‹</a>
+        <span class="topnav-title">New Transaction</span>
+        <button class="topnav-action" id="saveBtn" onclick="saveTxn()">Save ✓</button>
+      </nav>
+
+      <div class="add-tx">
+        <!-- Expense / Income toggle -->
+        <div class="type-toggle">
+          <button class="type-btn sel-expense" id="btnExp" onclick="setType('expense')">Expenses</button>
+          <button class="type-btn" id="btnInc" onclick="setType('income')">Income</button>
+        </div>
+
+        <!-- Amount -->
+        <div style="display:flex;align-items:baseline;padding:8px 0 6px">
+          <span class="amt-prefix">$</span>
+          <input type="number" class="amt-input" id="amtInput" placeholder="0.00" step="0.01" min="0" autofocus>
+        </div>
+
+        <!-- Title -->
+        <div class="title-row">
+          <span class="ti">📝</span>
+          <input type="text" id="nameInput" placeholder="Transaction Title" maxlength="60">
+        </div>
+
+        <!-- Category -->
+        <div class="cat-label">📂 Category</div>
+
+        <!-- Expense chips -->
+        <div class="chip-grid" id="expChips">
+          <button class="chip sel" data-cat="food" onclick="setCat(this)">🍽️ Foods and Drinks</button>
+          <button class="chip" data-cat="entertainment" onclick="setCat(this)">🎬 Entertainment</button>
+          <button class="chip" data-cat="transport" onclick="setCat(this)">🚗 Transportation</button>
+          <button class="chip" data-cat="shopping" onclick="setCat(this)">🛍️ Shopping</button>
+          <button class="chip" data-cat="bills" onclick="setCat(this)">📄 Bills</button>
+          <button class="chip" data-cat="health" onclick="setCat(this)">❤️ Health</button>
+          <button class="chip" data-cat="education" onclick="setCat(this)">📚 Education</button>
+          <button class="chip" data-cat="other" onclick="setCat(this)">📦 Other</button>
+        </div>
+
+        <!-- Income chips (hidden until Income tab active) -->
+        <div class="chip-grid" id="incChips" style="display:none">
+          <button class="chip sel" data-cat="income" onclick="setCat(this)">💰 Income</button>
+          <button class="chip" data-cat="salary" onclick="setCat(this)">💼 Salary</button>
+          <button class="chip" data-cat="other" onclick="setCat(this)">📦 Other</button>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group" style="margin-top:4px">
+          <label>Date</label>
+          <input type="date" class="input-field" id="dateInput">
+        </div>
+
+        <!-- Full-width save for mobile -->
+        <button class="btn btn-brown btn-full btn-lg" style="margin-top:18px" onclick="saveTxn()">Save Transaction</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast-c" id="toastC"></div>
+  <script src="js/app.js"></script>
+  <script>
+    checkAuth();
+    let curType='expense',curCat='food';
+    document.getElementById('dateInput').value=new Date().toISOString().split('T')[0];
+
+    function setType(t){
+      curType=t;
+      const be=document.getElementById('btnExp'),bi=document.getElementById('btnInc');
+      const ec=document.getElementById('expChips'),ic=document.getElementById('incChips');
+      if(t==='expense'){
+        be.className='type-btn sel-expense';bi.className='type-btn';
+        ec.style.display='flex';ic.style.display='none';
+        curCat='food';
+        ec.querySelector('.sel')&&ec.querySelector('.sel').classList.remove('sel');
+        ec.querySelector('[data-cat="food"]').classList.add('sel');
+      }else{
+        be.className='type-btn';bi.className='type-btn sel-income';
+        ec.style.display='none';ic.style.display='flex';
+        curCat='income';
+        ic.querySelector('.sel')&&ic.querySelector('.sel').classList.remove('sel');
+        ic.querySelector('[data-cat="income"]').classList.add('sel');
+      }
+    }
+
+    function setCat(el){
+      el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+      el.classList.add('sel');curCat=el.dataset.cat;
+    }
+
+    function saveTxn(){
+      const amt=parseFloat(document.getElementById('amtInput').value)||0;
+      const name=document.getElementById('nameInput').value.trim();
+      const date=document.getElementById('dateInput').value;
+      if(!amt||amt<=0){showToast('Enter a valid amount','error');return}
+      if(!name){showToast('Enter a title','error');return}
+      if(!date){showToast('Pick a date','error');return}
+      const t={id:genId(),name,amount:amt,category:curCat,date,type:curType};
+      saveTx(t);
+      showToast('Transaction saved!','success');
+      setTimeout(()=>location.href='dashboard.html',600);
+    }
+  </script>
+</body>
+</html>

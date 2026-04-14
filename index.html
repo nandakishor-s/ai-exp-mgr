@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="inner">
+      <div class="auth-page">
+        <!-- Illustration -->
+        <div class="auth-illo">
+          <img src="images/welcome.png" alt="Welcome" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=illo-emoji>👋💰📊</div>'">
+        </div>
+
+        <h1 class="auth-title">Welcome Back</h1>
+
+        <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)" style="width:100%">
+          <div class="form-group">
+            <input type="email" class="input-field" id="loginEmail" placeholder="Enter email" required>
+          </div>
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="password" class="input-field" id="loginPass" placeholder="Enter Password" required>
+              <button type="button" class="input-action" onclick="togglePassword('loginPass',this)">🔒</button>
+            </div>
+          </div>
+          <div class="form-link-right">
+            <a href="forgot-password.html">Forgot password ?</a>
+          </div>
+          <button type="submit" class="btn btn-brown btn-full btn-lg" id="loginBtn">Sign In</button>
+        </form>
+
+        <p class="divider-text">Sign In With</p>
+        <div class="social-row">
+          <button class="social-btn" onclick="showToast('Google login coming soon','info')">
+            <img src="https://www.google.com/favicon.ico" alt="Google" style="width:28px;height:28px;border-radius:0">
+          </button>
+          <button class="social-btn" onclick="showToast('Facebook login coming soon','info')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png" alt="Facebook">
+          </button>
+          <button class="social-btn" onclick="showToast('X login coming soon','info')">
+            <img src="https://abs.twimg.com/favicons/twitter.3.ico" alt="X" style="width:26px;height:26px;border-radius:0;filter:brightness(0)">
+          </button>
+        </div>
+
+        <p class="auth-switch">Don't have an account? <a href="signup.html">Sign Up</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-c" id="toastC"></div>
+  <script src="js/app.js"></script>
+  <script>
+    function handleLogin(e){
+      e.preventDefault();
+      const email=document.getElementById('loginEmail').value;
+      const pass=document.getElementById('loginPass').value;
+      const btn=document.getElementById('loginBtn');
+      btn.disabled=true;btn.innerHTML='<span class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></span>';
+      setTimeout(()=>{
+        const users=JSON.parse(localStorage.getItem('sw_users')||'[]');
+        const u=users.find(u=>u.email===email&&u.password===pass);
+        if(u||(email==='demo@spend.com'&&pass==='demo123')){
+          localStorage.setItem('sw_user',JSON.stringify(u||{name:'User Name',email:'demo@spend.com'}));
+          showToast('Welcome back!','success');setTimeout(()=>location.href='dashboard.html',600);
+        }else{showToast('Invalid email or password','error');btn.disabled=false;btn.textContent='Sign In'}
+      },1000);
+    }
+  </script>
+</body>
+</html>

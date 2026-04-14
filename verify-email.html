@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Verify Email</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="inner">
+      <div class="center-page">
+        <h1>Verify your email</h1>
+        <form onsubmit="handleVerify(event)" style="width:100%;max-width:340px">
+          <div class="form-group">
+            <input type="text" class="input-field" id="vCode" placeholder="Enter Your Verification Code" required style="text-align:center">
+          </div>
+          <button type="submit" class="btn btn-brown btn-full btn-lg" id="vBtn">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="toast-c" id="toastC"></div>
+  <script src="js/app.js"></script>
+  <script>
+    function handleVerify(e){
+      e.preventDefault();
+      const btn=document.getElementById('vBtn');
+      btn.disabled=true;btn.innerHTML='<span class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></span>';
+      setTimeout(()=>{
+        const pu=JSON.parse(localStorage.getItem('sw_pending_user')||'null');
+        if(pu){localStorage.setItem('sw_user',JSON.stringify(pu));localStorage.removeItem('sw_pending_user')}
+        else{localStorage.setItem('sw_user',JSON.stringify({name:'User',email:'user@email.com'}))}
+        showToast('Email verified!','success');setTimeout(()=>location.href='dashboard.html',600);
+      },1000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="inner has-bnav">
+
+      <nav class="topnav">
+        <a href="dashboard.html" class="back-btn">‹</a>
+        <span class="topnav-title">Profile</span>
+        <span style="width:38px"></span>
+      </nav>
+
+      <!-- Avatar & Info -->
+      <div class="prof-head">
+        <div class="prof-av" id="profAv">U</div>
+        <h2 class="prof-name" id="profName">User</h2>
+        <p class="prof-email" id="profEmail">user@email.com</p>
+      </div>
+
+      <!-- Account Settings -->
+      <div class="set-sec">
+        <div class="set-title">Account</div>
+        <div class="set-item" onclick="showToast('Edit profile coming soon','info')">
+          <div class="si">👤</div>
+          <div class="st"><h4>Edit Profile</h4><p>Change name, photo</p></div>
+          <span class="sa">›</span>
+        </div>
+        <div class="set-item" onclick="location.href='forgot-password.html'">
+          <div class="si">🔑</div>
+          <div class="st"><h4>Change Password</h4><p>Update your password</p></div>
+          <span class="sa">›</span>
+        </div>
+        <div class="set-item">
+          <div class="si">🔔</div>
+          <div class="st"><h4>Notifications</h4><p>Push & email alerts</p></div>
+          <label class="toggle"><input type="checkbox" checked><span class="ttrack"></span></label>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="set-sec">
+        <div class="set-title">Preferences</div>
+        <div class="set-item" onclick="toggleCurrency()">
+          <div class="si">💲</div>
+          <div class="st"><h4>Currency</h4><p id="curLabel">USD ($)</p></div>
+          <span class="sa">›</span>
+        </div>
+        <div class="set-item">
+          <div class="si">🌙</div>
+          <div class="st"><h4>Dark Mode</h4><p>Switch theme</p></div>
+          <label class="toggle"><input type="checkbox" id="darkToggle" onchange="showToast('Theme switching coming soon','info')"><span class="ttrack"></span></label>
+        </div>
+        <div class="set-item" onclick="showToast('Language settings coming soon','info')">
+          <div class="si">🌐</div>
+          <div class="st"><h4>Language</h4><p>English</p></div>
+          <span class="sa">›</span>
+        </div>
+      </div>
+
+      <!-- Data -->
+      <div class="set-sec">
+        <div class="set-title">Data</div>
+        <div class="set-item" onclick="exportData()">
+          <div class="si">📤</div>
+          <div class="st"><h4>Export Data</h4><p>Download as JSON</p></div>
+          <span class="sa">›</span>
+        </div>
+        <div class="set-item" onclick="askClear()">
+          <div class="si">🗑️</div>
+          <div class="st"><h4 style="color:var(--red)">Clear All Data</h4><p>Remove all transactions</p></div>
+          <span class="sa">›</span>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <div style="padding:16px 20px 20px">
+        <button class="btn btn-full btn-lg" style="background:var(--red-bg);color:var(--red);border:1.5px solid var(--red)" onclick="handleLogout()">🚪 Log Out</button>
+      </div>
+
+      <p style="text-align:center;font-size:.76rem;color:var(--muted);padding-bottom:16px">SpendWise v1.0 • Made with ❤️</p>
+
+      <!-- Bottom Nav -->
+      <nav class="bnav">
+        <a href="dashboard.html" class="bn"><span class="bi">🏠</span>Home</a>
+        <a href="ai-analysis.html" class="bn"><span class="bi">📊</span>Analysis</a>
+        <a href="add-transaction.html" class="bn center"><span class="bi">＋</span></a>
+        <a href="profile.html" class="bn active"><span class="bi">👤</span>Profile</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="toast-c" id="toastC"></div>
+
+  <!-- Clear Modal -->
+  <div class="modal-bg" id="clearModal">
+    <div class="modal" style="text-align:center">
+      <h3 style="margin-bottom:8px">⚠️ Clear All Data?</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:20px">This will delete all transactions permanently. Demo data can be reloaded by refreshing.</p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost btn-full btn-sm" onclick="document.getElementById('clearModal').classList.remove('active')">Cancel</button>
+        <button class="btn btn-full btn-sm" style="background:var(--red);color:#fff" onclick="doClear()">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    checkAuth();
+    (function init(){
+      const u=JSON.parse(localStorage.getItem('sw_user')||'{}');
+      const email=u.email||'user@email.com';
+      const name=email.split('@')[0];
+      document.getElementById('profName').textContent=name.charAt(0).toUpperCase()+name.slice(1);
+      document.getElementById('profEmail').textContent=email;
+      document.getElementById('profAv').textContent=initials(name);
+    })();
+
+    function toggleCurrency(){showToast('Currency: USD ($) — more currencies coming soon','info')}
+
+    function exportData(){
+      const tx=getTx();
+      const blob=new Blob([JSON.stringify(tx,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='spendwise-export-'+new Date().toISOString().slice(0,10)+'.json';
+      a.click();showToast('Data exported!','success');
+    }
+
+    function askClear(){document.getElementById('clearModal').classList.add('active')}
+    function doClear(){
+      localStorage.removeItem('sw_tx');
+      document.getElementById('clearModal').classList.remove('active');
+      showToast('All data cleared','success');
+    }
+  </script>
+</body>
+</html>

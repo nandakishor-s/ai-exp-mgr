@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="inner has-bnav">
+
+      <!-- Header -->
+      <div class="home-head">
+        <div class="home-av" id="userAv">👤</div>
+        <div class="home-info">
+          <div class="hi-label">Welcome back</div>
+          <div class="hi-name" id="userName">User</div>
+        </div>
+        <div class="home-btns">
+          <a href="add-transaction.html" class="hbtn hbtn-dark">＋ Add</a>
+          <button class="hbtn hbtn-ghost" onclick="handleLogout()" title="Logout">🚪</button>
+        </div>
+      </div>
+
+      <!-- Balance Card -->
+      <div class="bal-card">
+        <div class="bal-label">Total Balance</div>
+        <div class="bal-amount" id="balTotal">$0.00</div>
+        <div class="bal-row">
+          <div class="bal-item">
+            <div class="bi-label">Income</div>
+            <div class="bi-val green" id="balIncome">$0.00</div>
+          </div>
+          <div class="bal-item">
+            <div class="bi-label">Expenses</div>
+            <div class="bi-val red" id="balExpense">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <div class="sbox">
+          <span class="si">🔍</span>
+          <input type="text" placeholder="Search transactions..." id="searchInput" oninput="renderTx()">
+        </div>
+        <div class="fchips" id="filterChips">
+          <button class="fc active" data-cat="all" onclick="setFilter('all',this)">All</button>
+          <button class="fc" data-cat="food" onclick="setFilter('food',this)">🍽️ Food</button>
+          <button class="fc" data-cat="transport" onclick="setFilter('transport',this)">🚗 Transport</button>
+          <button class="fc" data-cat="shopping" onclick="setFilter('shopping',this)">🛍️ Shopping</button>
+          <button class="fc" data-cat="entertainment" onclick="setFilter('entertainment',this)">🎬 Entertainment</button>
+          <button class="fc" data-cat="bills" onclick="setFilter('bills',this)">📄 Bills</button>
+          <button class="fc" data-cat="health" onclick="setFilter('health',this)">❤️ Health</button>
+          <button class="fc" data-cat="education" onclick="setFilter('education',this)">📚 Education</button>
+          <button class="fc" data-cat="income" onclick="setFilter('income',this)">💰 Income</button>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="sec-head">
+        <h2 class="sec-title">Recent Transactions</h2>
+        <span class="sec-link" id="txCount">0</span>
+      </div>
+      <div class="tx-list" id="txList">
+        <div class="empty"><span class="ei">📭</span><h3>No transactions</h3><p>Tap + Add to get started</p></div>
+      </div>
+
+      <div style="height:20px"></div>
+
+      <!-- Bottom Nav -->
+      <nav class="bnav">
+        <a href="dashboard.html" class="bn active"><span class="bi">🏠</span>Home</a>
+        <a href="ai-analysis.html" class="bn"><span class="bi">📊</span>Analysis</a>
+        <a href="add-transaction.html" class="bn center"><span class="bi">＋</span></a>
+        <a href="profile.html" class="bn"><span class="bi">👤</span>Profile</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="toast-c" id="toastC"></div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-bg" id="delModal">
+    <div class="modal" style="text-align:center">
+      <h3 style="margin-bottom:8px">Delete Transaction?</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:20px">This cannot be undone.</p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost btn-full btn-sm" onclick="closeDelModal()">Cancel</button>
+        <button class="btn btn-full btn-sm" style="background:var(--red);color:#fff" onclick="confirmDel()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    checkAuth();
+    let curFilter='all',delId=null;
+
+    const catIcons={food:'🍽️',transport:'🚗',shopping:'🛍️',entertainment:'🎬',bills:'📄',salary:'💰',income:'💰',health:'❤️',education:'📚',other:'📦'};
+
+    function init(){
+      const u=JSON.parse(localStorage.getItem('sw_user')||'{}');
+      const n=u.email?u.email.split('@')[0]:'User';
+      document.getElementById('userName').textContent=n.charAt(0).toUpperCase()+n.slice(1);
+      document.getElementById('userAv').textContent=initials(n);
+      calcBal();renderTx();
+    }
+
+    function calcBal(){
+      const tx=getTx();
+      let inc=0,exp=0;
+      tx.forEach(t=>{if(t.type==='income')inc+=t.amount;else exp+=t.amount});
+      document.getElementById('balTotal').textContent=fmt(inc-exp);
+      document.getElementById('balIncome').textContent=fmt(inc);
+      document.getElementById('balExpense').textContent=fmt(exp);
+    }
+
+    function renderTx(){
+      const q=(document.getElementById('searchInput').value||'').toLowerCase();
+      let tx=getTx().sort((a,b)=>new Date(b.date)-new Date(a.date));
+      if(curFilter!=='all')tx=tx.filter(t=>t.category===curFilter||t.type===curFilter);
+      if(q)tx=tx.filter(t=>t.name.toLowerCase().includes(q)||t.category.toLowerCase().includes(q));
+      document.getElementById('txCount').textContent=tx.length+' total';
+      const el=document.getElementById('txList');
+      if(!tx.length){el.innerHTML='<div class="empty"><span class="ei">📭</span><h3>No transactions found</h3><p>Try a different filter or add new transactions</p></div>';return}
+      el.innerHTML=tx.map(t=>`
+        <div class="tx-item" style="animation:fadeIn .3s both">
+          <div class="tx-ico ${t.category}">${catIcons[t.category]||'📦'}</div>
+          <div class="tx-det">
+            <div class="tx-name">${t.name}</div>
+            <div class="tx-cat">${cap(t.category)}</div>
+          </div>
+          <div class="tx-meta">
+            <div class="tx-amt ${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'−'}${fmt(t.amount)}</div>
+            <div class="tx-date">${fmtDate(t.date)}</div>
+          </div>
+          <button class="del-btn" onclick="askDel('${t.id}')" title="Delete">🗑️</button>
+        </div>`).join('');
+    }
+
+    function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):''}
+    function setFilter(cat,btn){
+      curFilter=cat;
+      document.querySelectorAll('.fc').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');renderTx();
+    }
+    function askDel(id){delId=id;document.getElementById('delModal').classList.add('active')}
+    function closeDelModal(){document.getElementById('delModal').classList.remove('active');delId=null}
+    function confirmDel(){
+      if(delId){delTx(delId);showToast('Transaction deleted','success');calcBal();renderTx();closeDelModal()}
+    }
+    init();
+  </script>
+</body>
+</html>

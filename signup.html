@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise – Create Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="inner">
+      <div class="auth-page">
+        <div class="auth-illo">
+          <img src="images/signup.png" alt="Create Account" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=illo-emoji>📊💡📈</div>'">
+        </div>
+
+        <h1 class="auth-title">Create Account</h1>
+
+        <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)" style="width:100%">
+          <div class="form-group">
+            <input type="email" class="input-field" id="sEmail" placeholder="Enter email" required>
+          </div>
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="password" class="input-field" id="sPass" placeholder="Enter Password" required minlength="6">
+              <button type="button" class="input-action" onclick="togglePassword('sPass',this)">🔒</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-brown btn-full btn-lg" id="signupBtn">Sign Up</button>
+        </form>
+
+        <p class="divider-text">Sign In With</p>
+        <div class="social-row">
+          <button class="social-btn" onclick="showToast('Google login coming soon','info')">
+            <img src="https://www.google.com/favicon.ico" alt="Google" style="width:28px;height:28px;border-radius:0">
+          </button>
+          <button class="social-btn" onclick="showToast('Facebook login coming soon','info')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Facebook_Logo_%282019%29.png" alt="Facebook">
+          </button>
+          <button class="social-btn" onclick="showToast('X login coming soon','info')">
+            <img src="https://abs.twimg.com/favicons/twitter.3.ico" alt="X" style="width:26px;height:26px;border-radius:0;filter:brightness(0)">
+          </button>
+        </div>
+
+        <p class="auth-switch">Already have an account? <a href="index.html">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-c" id="toastC"></div>
+  <script src="js/app.js"></script>
+  <script>
+    function handleSignup(e){
+      e.preventDefault();
+      const email=document.getElementById('sEmail').value;
+      const pass=document.getElementById('sPass').value;
+      const btn=document.getElementById('signupBtn');
+      if(pass.length<6){showToast('Password must be at least 6 characters','error');return}
+      btn.disabled=true;btn.innerHTML='<span class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></span>';
+      setTimeout(()=>{
+        const users=JSON.parse(localStorage.getItem('sw_users')||'[]');
+        if(users.find(u=>u.email===email)){showToast('Email already registered','error');btn.disabled=false;btn.textContent='Sign Up';return}
+        const nu={name:email.split('@')[0],email,password:pass,createdAt:new Date().toISOString()};
+        users.push(nu);localStorage.setItem('sw_users',JSON.stringify(users));
+        // go to verify email
+        localStorage.setItem('sw_pending_user',JSON.stringify(nu));
+        showToast('Account created!','success');setTimeout(()=>location.href='verify-email.html',600);
+      },1000);
+    }
+  </script>
+</body>
+</html>
